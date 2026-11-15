@@ -65,7 +65,7 @@ fail:
     assert(false && "very unexpected decommit failure");
 }
 
-bool
+static bool
 growIfNeeded(k_Arena* pSelf, ssize_t newPos)
 {
     K_TYPEOF(pSelf->priv)* s = &pSelf->priv;

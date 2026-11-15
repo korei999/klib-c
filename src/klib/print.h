@@ -1,7 +1,7 @@
 #pragma once
 
 #include "IAllocator.h"
-#include "StringView.h"
+#include "String.h"
 
 #include <stdarg.h>
 #include <stdio.h>
@@ -98,7 +98,7 @@ typedef struct
 
 bool k_print_BuilderInit(k_print_Builder* pSelf, k_print_BuilderInitOpts opts);
 static inline k_StringView k_print_BuilderToSv(k_print_Builder* s) { return (k_StringView){.pData = s->pData, .size = s->size}; }
-static inline k_StringView k_print_BuilderSVToSV(const k_print_Builder* s, k_print_BuilderSV sv);
+static inline k_StringView k_print_BuilderSvToSv(const k_print_Builder* s, k_print_BuilderSV sv);
 static inline void k_print_BuilderReset(k_print_Builder* pSelf) { pSelf->size = 0; }
 void k_print_BuilderDestroy(k_print_Builder* pSelf);
 ssize_t k_print_BuilderPushSvPadded(k_print_Builder* pSelf, const k_StringView sv, k_print_paddingOpts opts);
@@ -138,6 +138,7 @@ ssize_t k_print_formatDouble(k_print_Context* pCtx, k_print_FmtArgs* pFmtArgs, c
 ssize_t k_print_formatPStringView(k_print_Context* pCtx, k_print_FmtArgs* pFmtArgs, const void* arg);
 ssize_t k_print_formatPString(k_print_Context* pCtx, k_print_FmtArgs* pFmtArgs, const void* arg);
 ssize_t k_print_formatNts(k_print_Context* pCtx, k_print_FmtArgs* pFmtArgs, const void* arg);
+ssize_t k_print_formatWNts(k_print_Context* pCtx, k_print_FmtArgs* pFmtArgs, const void* arg);
 ssize_t k_print_formatPtr(k_print_Context* pCtx, k_print_FmtArgs* pFmtArgs, const void* arg);
 
 ssize_t k_print_formatPBool(k_print_Context* pCtx, k_print_FmtArgs* pFmtArgs, const void* arg);
@@ -186,6 +187,7 @@ k_print_MapAddDefaultFormatters(k_print_Map* s)
     k_print_MapAddFormatter(s, "PSv", k_print_formatPStringView);
     k_print_MapAddFormatter(s, "PS", k_print_formatPString);
     k_print_MapAddFormatter(s, "nts", k_print_formatNts);
+    k_print_MapAddFormatter(s, "wnts", k_print_formatWNts);
     k_print_MapAddFormatter(s, "s", k_print_formatNts);
     k_print_MapAddFormatter(s, "p", k_print_formatPtr);
 
@@ -205,7 +207,7 @@ k_print_MapAddDefaultFormatters(k_print_Map* s)
 }
 
 static inline k_StringView
-k_print_BuilderSVToSV(const k_print_Builder* s, k_print_BuilderSV sv)
+k_print_BuilderSvToSv(const k_print_Builder* s, k_print_BuilderSV sv)
 {
     return (k_StringView){.pData = s->pData + sv.off, .size = sv.size};
 }

@@ -35,7 +35,7 @@ k_RingMPSCDestroy(k_RingMPSC* s, k_IAllocator* pAlloc)
 }
 
 static void
-pushUnsafe(k_RingMPSC* s, uint64_t tailI, const void* p, size_t size)
+k_RingMPSCPushUnsafe(k_RingMPSC* s, uint64_t tailI, const void* p, size_t size)
 {
     tailI &= s->capMinus1;
     const ssize_t tailToEnd = K_MIN(s->capMinus1 + 1 - tailI, size);
@@ -44,7 +44,7 @@ pushUnsafe(k_RingMPSC* s, uint64_t tailI, const void* p, size_t size)
 }
 
 static void
-popUnsafe(k_RingMPSC* s, uint64_t headI, void* p, size_t size)
+k_RingMPSCPopUnsafe(k_RingMPSC* s, uint64_t headI, void* p, size_t size)
 {
     headI &= s->capMinus1;
     const ssize_t headToEnd = K_MIN(s->capMinus1 + 1 - headI, size);
@@ -74,10 +74,10 @@ again:
 
     if (k_atomic_U64CASRelaxed(&s->pushTailI, &pushTailI, pushTailI + totalSize + sizeof(Header)))
     {
-        pushUnsafe(s, pushTailI, &totalSize, sizeof(K_RING_MPSC_SIZE_T));
+        k_RingMPSCPushUnsafe(s, pushTailI, &totalSize, sizeof(K_RING_MPSC_SIZE_T));
 
         for (ssize_t off = 0, i = 0; i < nSpans; off += pSps[i].size, ++i)
-            pushUnsafe(s, pushTailI + sizeof(Header) + off, pSps[i].pData, pSps[i].size);
+            k_RingMPSCPushUnsafe(s, pushTailI + sizeof(Header) + off, pSps[i].pData, pSps[i].size);
 
         uint64_t ourTailI = pushTailI;
         while (!k_atomic_U64CASRelease(&s->tailI, &ourTailI, pushTailI + totalSize + sizeof(Header)))
@@ -101,7 +101,7 @@ k_RingMPSCPop(k_RingMPSC* s, k_RingMPSCPopOpts opts)
     if (k_atomic_U64LoadAcquire(&s->tailI) == headI) return (k_Span){0};
 
     K_RING_MPSC_SIZE_T headerSize;
-    popUnsafe(s, headI, &headerSize, sizeof(Header));
+    k_RingMPSCPopUnsafe(s, headI, &headerSize, sizeof(Header));
 
     if (!opts.pDestOrNull || opts.destSize < headerSize)
     {
@@ -109,7 +109,7 @@ k_RingMPSCPop(k_RingMPSC* s, k_RingMPSCPopOpts opts)
         opts.pDestOrNull = k_IAllocatorMalloc(opts.pAlloc, headerSize);
     }
 
-    popUnsafe(s, headI + sizeof(Header), opts.pDestOrNull, headerSize);
+    k_RingMPSCPopUnsafe(s, headI + sizeof(Header), opts.pDestOrNull, headerSize);
     k_atomic_U64AddRelease(&s->headI, sizeof(Header) + headerSize);
 
     return (k_Span){opts.pDestOrNull, headerSize};

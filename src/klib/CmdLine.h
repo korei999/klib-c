@@ -23,8 +23,8 @@ struct k_CmdLineArg
 {
     union
     {
-        k_CmdLineArgValueHandlerPfn pfnValueHandler;
-        k_CmdLineArgHandlerPfn pfnHandler;
+        k_CmdLineArgValueHandlerPfn pfnValueHandler; /* union with pfnHandler. */
+        k_CmdLineArgHandlerPfn pfnHandler; /* union with pfnValueHandler. */
     };
     void* pHandlerArg;
     k_StringView svLongName;

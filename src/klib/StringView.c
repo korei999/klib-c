@@ -142,7 +142,7 @@ bool
 k_StringViewEndsWith(const k_StringView s, const k_StringView svWith)
 {
     if (s.size < svWith.size) return false;
-    k_StringView svSub = k_StringViewSubString1(s, svWith.size - 1);
+    k_StringView svSub = k_StringViewSubString1(s, s.size - svWith.size);
     return !k_StringViewCmp(&svWith, &svSub);
 }
 

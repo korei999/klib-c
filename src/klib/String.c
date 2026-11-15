@@ -1,5 +1,16 @@
 #include "String.h"
 
+K_NO_DISCARD k_String
+k_StringCreateSmallSv(const k_StringView sv)
+{
+    k_String s;
+    const ssize_t svSize = K_CLAMP(sv.size, 0, K_STRING_SMALL_SIZE - 1);
+    memcpy(s.priv.aBuff, sv.pData, svSize);
+    s.priv.aBuff[svSize] = '\0';
+    s.priv.cap = K_STRING_SMALL_SIZE;
+    return s;
+}
+
 k_String
 k_StringCreate(k_IAllocator* pAlloc, const char* pData, ssize_t size)
 {
@@ -60,7 +71,7 @@ k_StringReallocWith(k_String* s, k_IAllocator* pAlloc, const k_StringView svWith
 
     memcpy(pNew, svWith.pData, svWith.size);
     pNew[svWith.size] = '\0';
-    k_IAllocatorFree(pAlloc, s->priv.ptr.pData);
+    if (s->priv.cap != K_STRING_SMALL_SIZE) k_IAllocatorFree(pAlloc, s->priv.ptr.pData);
     s->priv.ptr.pData = pNew;
     s->priv.ptr.size = svWith.size;
     s->priv.cap = newCap;

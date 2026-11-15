@@ -23,9 +23,11 @@ typedef struct k_String
 } k_String;
 
 K_NO_DISCARD static inline k_String k_StringCreateSmall(void);
+K_NO_DISCARD k_String k_StringCreateSmallSv(const k_StringView sv);
 K_NO_DISCARD k_String k_StringCreate(k_IAllocator* pAlloc, const char* pData, ssize_t size);
 K_NO_DISCARD static inline k_String k_StringCreateNts(k_IAllocator* pAlloc, const char* nts);
 K_NO_DISCARD static inline k_String k_StringCreateSv(k_IAllocator* pAlloc, const k_StringView sv);
+K_NO_DISCARD static inline k_String k_StringCreateS(k_IAllocator* pAlloc, const k_String s);
 void k_StringDestroy(k_String* s, k_IAllocator* pAlloc);
 static inline ssize_t k_StringCap(const k_String* s);
 static inline ssize_t k_StringSize(const k_String* s);
@@ -39,6 +41,11 @@ static inline bool k_StringPushSv(k_String* s, k_IAllocator* pAlloc, const k_Str
 static inline bool k_StringPushFrontSv(k_String* s, k_IAllocator* pAlloc, const k_StringView sv);
 static inline char k_StringGet(const k_String* s, ssize_t i);
 static inline void k_StringSet(k_String* s, ssize_t i, char c);
+
+static inline bool k_StringEq(const k_String* pL, const k_String* pR);
+static inline ssize_t k_StringCmp(const k_String* l, const k_String* r);
+static inline ssize_t k_StringCmpRev(const k_String* l, const k_String* r);
+static inline uint64_t k_StringHash(const k_String* pSv);
 
 static inline k_String
 k_StringCreateSmall(void)
@@ -56,6 +63,12 @@ static inline k_String
 k_StringCreateSv(k_IAllocator* pAlloc, const k_StringView sv)
 {
     return k_StringCreate(pAlloc, sv.pData, sv.size);
+}
+
+K_NO_DISCARD static inline k_String
+k_StringCreateS(k_IAllocator* pAlloc, const k_String s)
+{
+    return k_StringCreateSv(pAlloc, k_StringToSv(&s));
 }
 
 static inline ssize_t
@@ -128,4 +141,31 @@ k_StringSet(k_String* s, ssize_t i, char c)
 {
     assert(i >= 0 && i < k_StringSize(s));
     k_StringData(s)[i] = c;
+}
+
+static inline bool
+k_StringEq(const k_String* pL, const k_String* pR)
+{
+    return k_StringViewEq(k_StringToSv(pL), k_StringToSv(pR));
+}
+
+static inline ssize_t
+k_StringCmp(const k_String* l, const k_String* r)
+{
+    const k_StringView sL = k_StringToSv(l), sR = k_StringToSv(r);
+    return k_StringViewCmp(&sL, &sR);
+}
+
+static inline ssize_t
+k_StringCmpRev(const k_String* l, const k_String* r)
+{
+    const k_StringView sL = k_StringToSv(l), sR = k_StringToSv(r);
+    return k_StringViewCmpRev(&sL, &sR);
+}
+
+static inline uint64_t
+k_StringHash(const k_String* pSv)
+{
+    const k_StringView sL = k_StringToSv(pSv);
+    return k_StringViewHash(&sL);
 }
