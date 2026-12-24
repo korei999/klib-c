@@ -76,6 +76,7 @@ recursiveTask(void* p)
         {
             static volatile int what = 0;
             ++what;
+            (void)what;
         }
 
         k_Future fut = k_FutureCreate(pPool);

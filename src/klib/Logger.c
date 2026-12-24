@@ -57,7 +57,7 @@ k_LoggerLoop(void* pArg)
         }
     }
 
-    return 0;
+    return (K_THREAD_RESULT){0};
 }
 
 bool
@@ -120,6 +120,7 @@ k_LoggerDestroy(k_Logger* s)
     k_ThreadJoin(&s->thread);
 
     k_SemaphoreDestroy(&s->sem);
+
     k_RingMPSCDestroy(&s->rb, s->pAlloc);
     k_IAllocatorFree(s->pAlloc, s->pDrainBuff);
 }
@@ -158,7 +159,7 @@ k_LoggerPushMsg(k_Logger* s, K_LOGGER_LEVEL eLevel, const char* ntsFile, const c
 void
 k_LoggerPostVaList(k_Logger* s, k_Arena* pArena, K_LOGGER_LEVEL eLevel, const char* ntsFile, const char* ntsFunc, ssize_t line, const k_StringView svFmt, va_list* pArgs)
 {
-    if (eLevel > s->eLogLevel) return;
+    if (eLevel > s->eLogLevel || !pArena || k_ArenaMemoryReserved(pArena) <= 0) return;
 
     K_ARENA_SCOPE(pArena)
     {
@@ -176,7 +177,7 @@ k_LoggerPostVaList(k_Logger* s, k_Arena* pArena, K_LOGGER_LEVEL eLevel, const ch
 void
 k_LoggerPostSv(k_Logger* s, k_Arena* pArena, K_LOGGER_LEVEL eLevel, const char* ntsFile, const char* ntsFunc, ssize_t line, const k_StringView svFmt, ...)
 {
-    if (eLevel > s->eLogLevel) return;
+    if (eLevel > s->eLogLevel || !pArena || k_ArenaMemoryReserved(pArena) <= 0) return;
 
     va_list args;
     va_start(args, svFmt);
@@ -187,7 +188,7 @@ k_LoggerPostSv(k_Logger* s, k_Arena* pArena, K_LOGGER_LEVEL eLevel, const char* 
 void
 k_LoggerPost(k_Logger* s, k_Arena* pArena, K_LOGGER_LEVEL eLevel, const char* ntsFile, const char* ntsFunc, ssize_t line, const char* ntsFmt, ...)
 {
-    if (eLevel > s->eLogLevel) return;
+    if (eLevel > s->eLogLevel || !pArena || k_ArenaMemoryReserved(pArena) <= 0) return;
 
     va_list args;
     va_start(args, ntsFmt);

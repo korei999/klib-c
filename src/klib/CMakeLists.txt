@@ -1,5 +1,3 @@
-add_subdirectory(ThirdParty)
-
 add_library(klib-static STATIC
     print.c
     StringView.c
@@ -17,5 +15,3 @@ add_library(klib-static STATIC
     RingMPSC.c
     Json.c
 )
-
-target_link_libraries(klib-static PRIVATE ryu-static)

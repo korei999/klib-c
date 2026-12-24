@@ -1,11 +1,19 @@
 #include "print.h"
 #include "String.h"
 
-#include "ThirdParty/ryu/ryu.h"
-
 #include <ctype.h>
-#include <math.h>
 #include <wchar.h>
+
+#ifdef __GNUC__
+    #pragma GCC diagnostic push
+    #pragma GCC diagnostic ignored "-Wpedantic"
+#endif
+
+#include "ThirdParty/zmij/zmij.c"
+
+#ifdef __GNUC__
+    #pragma GCC diagnostic pop
+#endif
 
 #define K_NAME MapSigToPfn
 #define K_KEY_T k_StringView
@@ -23,7 +31,7 @@ struct k_print_Map
     MapSigToPfn mSigToPfn;
 };
 
-static k_print_Map* s_pGlobalPrinter = NULL;
+static k_print_Map* k_s_pGlobalPrinter = NULL;
 
 static ssize_t parseVaList(k_print_Context* pCtx, k_print_FmtArgs* pFmtArgs, va_list* pArgs);
 static ssize_t parseArg(k_print_Context* pCtx, k_print_FmtArgs* pFmtArgs, va_list* pArgs);
@@ -94,13 +102,13 @@ k_print_MapAlloc(k_IAllocator* pAlloc)
 void
 k_print_MapSetGlobal(k_print_Map* pPrinter)
 {
-    s_pGlobalPrinter = pPrinter;
+    k_s_pGlobalPrinter = pPrinter;
 }
 
 k_print_Map*
 k_print_MapInst(void)
 {
-    return s_pGlobalPrinter;
+    return k_s_pGlobalPrinter;
 }
 
 bool
@@ -1002,20 +1010,20 @@ k_print_formatDouble(k_print_Context* pCtx, k_print_FmtArgs* pFmtArgs, const voi
     if (pFmtArgs->eFmtFlags & K_PRINT_FMT_FLAGS_ARG_IS_FMT)
         return k_print_eatFmtArg(pFmtArgs, (ssize_t)d);
 
-    char aBuff[128];
+    char aBuff[zmij_double_fixed_buffer_size];
     ssize_t off = 0;
-    ssize_t n = 0;
+    char* pEnd = NULL;
 
     if (pFmtArgs->eFmtFlags & K_PRINT_FMT_FLAGS_SHOW_SIGN && d >= 0)
         aBuff[off++] = '+';
 
-    if (pFmtArgs->maxFloatLen < 0) n = d2s_buffered_n(d, aBuff + off);
-    else n = d2fixed_buffered_n(d, pFmtArgs->maxFloatLen, aBuff + off);
+    if (pFmtArgs->maxFloatLen < 0) pEnd = zmij_detail_write(d, aBuff + off);
+    else pEnd = zmij_detail_write_fixed(d, aBuff + off, pFmtArgs->maxFloatLen);
 
     ssize_t nPushed = k_print_BuilderPushSvPaddedFmtArgs(
         pCtx->pBuilder,
         pFmtArgs,
-        (k_StringView){aBuff, off + n}
+        (k_StringView){aBuff, off + (pEnd - aBuff)}
     );
 
     if (nPushed > 0) return nPushed;

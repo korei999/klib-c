@@ -65,6 +65,8 @@ writeToStdoutArg(k_CmdLine* pCmdLine, k_CmdLineArg* pCmdArg)
 static bool
 traverse(k_JsonValue* pNV, const k_StringView svNameOrEmpty, void* pArg)
 {
+    (void)pNV;
+
     const k_StringView* pSv = pArg;
     if (k_StringViewEq(svNameOrEmpty, *pSv))
         return true;
@@ -183,8 +185,6 @@ test(void)
 fail:
     k_GpaFree(pGpa, spFile.pData);
     return false;
-
-    k_JsonNameValue nv;
 }
 
 int

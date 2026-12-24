@@ -69,8 +69,6 @@ buildScript(int argc, char** argv)
         K_SV("StringView.c"),
         K_SV("ThreadPool.c"),
         K_SV("time.c"),
-        K_SV("ThirdParty/ryu/d2fixed.c"),
-        K_SV("ThirdParty/ryu/d2s.c"),
     };
 
     k_StringView klibIncludes[] = {
